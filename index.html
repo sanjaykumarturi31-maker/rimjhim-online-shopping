@@ -24,6 +24,8 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
+    let confirmationResult;
+    
     const items=[['Red Kurti Pant Set',799,'👗'],['Yellow Dress',301,'🌼'],['Women Fashion',499,'🛍️'],['Kids Wear',399,'🎀']];let basket=[];
 function show(id){['login','otp','create','shop'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}
 function sendOtp(){let n=document.getElementById('mobile').value;if(!/^[6-9][0-9]{9}$/.test(n)){alert('Please enter a valid 10-digit mobile number.');return}show('otp')}
