@@ -8,8 +8,23 @@
 <section id="otp" class="panel hidden"><h2>Verify OTP</h2><p class="sub">Enter OTP sent to your mobile</p><input id="code" maxlength="6" inputmode="numeric" placeholder="Enter 6 Digit OTP"><button class="pink" onclick="alert('Firebase OTP verification is not connected yet.')">Verify OTP</button><button class="light" onclick="show('login')">Back</button><p class="note">This is a preview screen; no SMS is sent yet.</p></section>
 <section id="create" class="panel hidden"><h2>Create New Account</h2><input placeholder="Your Name"><input placeholder="Mobile Number" inputmode="numeric" maxlength="10"><button class="pink" onclick="alert('We will connect secure account creation with Firebase next.')">Create Account</button><button class="green" onclick="show('login')">Back</button></section>
 <section id="shop" class="hidden"><div class="hero" style="height:140px"><h1>Welcome to Rimjhim Shopping 💕</h1></div><div class="panel"><h2 id="heading">Products</h2><div id="products" class="grid"></div><div id="cart" class="hidden"></div><div id="orders" class="hidden"><p class="sub">Your orders will appear here.</p></div></div><nav><button class="active" onclick="tab('products',this)">Home</button><button onclick="tab('cart',this)">My Cart <span id="count">0</span></button><button onclick="tab('orders',this)">My Orders</button><button onclick="show('login')">Logout</button></nav></section>
-</main><script>
-const items=[['Red Kurti Pant Set',799,'👗'],['Yellow Dress',301,'🌼'],['Women Fashion',499,'🛍️'],['Kids Wear',399,'🎀']];let basket=[];
+</main>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCTFdGSh4InsWwwjo-KItmX281JPKjg3io",
+  authDomain: "rimjhim-online-shopping-app.firebaseapp.com",
+  projectId: "rimjhim-online-shopping-app",
+  storageBucket: "rimjhim-online-shopping-app.firebasestorage.app",
+  messagingSenderId: "172020935279",
+  appId: "1:172020935279:web:9b9cb02e207803eddf3b9a",
+  measurementId: "G-N07VKE2HN7"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+    const items=[['Red Kurti Pant Set',799,'👗'],['Yellow Dress',301,'🌼'],['Women Fashion',499,'🛍️'],['Kids Wear',399,'🎀']];let basket=[];
 function show(id){['login','otp','create','shop'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}
 function sendOtp(){let n=document.getElementById('mobile').value;if(!/^[6-9][0-9]{9}$/.test(n)){alert('Please enter a valid 10-digit mobile number.');return}show('otp')}
 function openShop(){show('shop');drawProducts()}
