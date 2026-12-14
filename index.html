@@ -39,6 +39,9 @@ if(!confirmationResult){alert('Please request OTP first');return}
 if(!/^[0-9]{6}$/.test(c)){alert('Enter valid 6-digit OTP');return}
 try{
 await confirmationResult.confirm(c);
+  if (window.AppInventor) {
+  window.AppInventor.setWebViewString("OTP_VERIFIED");
+  }
 alert('Mobile number verified successfully');
 show('create');
 }catch(e){
