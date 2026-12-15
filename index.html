@@ -8,12 +8,18 @@
 <section id="login"><div class="hero"><div><div class="heart">💗</div><h1>Welcome to Rimjhim</h1></div></div><div class="panel"><h2>Login</h2><p class="sub">Enter your mobile number</p><input id="mobile" inputmode="numeric" maxlength="10" placeholder="Mobile Number"><button class="pink" onclick="sendOtp()">Send OTP</button>
   <div id="recaptcha-container"></div><p class="sub">OR</p><button class="light" onclick="show('create')">New User? Create Account</button><button class="green" onclick="document.getElementById('mobile').value=''">Back</button><p class="note">SMS OTP will work after Firebase Authentication is connected.</p></div></section>
 <section id="otp" class="panel hidden"><h2>Verify OTP</h2><p class="sub">Enter OTP sent to your mobile</p><input id="code" maxlength="6" inputmode="numeric" placeholder="Enter 6 Digit OTP"><button class="pink"onclick="verifyOtp()" >Verify OTP</button><button class="light" onclick="show('login')">Back</button><p class="note">This is a preview screen; no SMS is sent yet.</p></section>
-<section id="create" class="panel hidden"><h2>Create New Accout</h2><input placeholder="Your Name"><input placeholder="Mobile Number" inputmode="numeric" maxlength="10"><button class="pink" onclick="alert('We will connect secure account creation with Firebase next.')">Create Account</button><button class="green" onclick="show('login')">Back</button></section>
+<section id="create" class="panel hidden">
+<h2>Create New Account</h2>
+<input id="customerName" placeholder="Your Name">
+<input id="customerMobile" placeholder="Mobile Number" inputmode="numeric" maxlength="10">
+<button class="pink" onclick="createAccount()">Create Account</button>
+</section>
 <section id="shop" class="hidden"><div class="hero" style="height:140px"><h1>Welcome to Rimjhim Shopping 💕</h1></div><div class="panel"><h2 id="heading">Products</h2><div id="products" class="grid"></div><div id="cart" class="hidden"></div><div id="orders" class="hidden"><p class="sub">Your orders will appear here.</p></div></div><nav><button class="active" onclick="tab('products',this)">Home</button><button onclick="tab('cart',this)">My Cart <span id="count">0</span></button><button onclick="tab('orders',this)">My Orders</button><button onclick="show('login')">Logout</button></nav></section>
 </main>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
 const firebaseConfig = {
   apiKey: "AIzaSyCTFdGSh4InsWwwjo-KItmX281JPKjg3io",
   authDomain: "rimjhim-online-shopping-app.firebaseapp.com",
@@ -26,6 +32,7 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
+  const db = firebase.firestore();
     let confirmationResult;
   let recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
   size: 'invisible'
@@ -48,6 +55,37 @@ show('create');
 alert('OTP verification failed: '+e.message)
 }
     }
+ 
+async function createAccount(){
+  const name = document.getElementById('customerName').value.trim();
+  const user = auth.currentUser;
+
+  if(!name){
+    alert('Please enter your name');
+    return;
+  }
+
+  if(!user){
+    alert('Please verify your mobile number first');
+    return;
+  }
+
+  try{
+    await db.collection('customers').doc(user.uid).set({
+      uid: user.uid,
+      name: name,
+      phone: user.phoneNumber,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    alert('Account created successfully!');
+    openShop();
+
+  }catch(e){
+    alert('Account creation failed: ' + e.message);
+  }
+  }
+  
 function openShop(){show('shop');drawProducts()}
 function drawProducts(){document.getElementById('products').innerHTML=items.map((p,i)=>`<div class="product"><div class="photo">${p[2]}</div><h3>${p[0]}</h3><div class="price">₹${p[1]}</div><button class="pink" onclick="add(${i})">Add to Cart</button></div>`).join('')}
 function add(i){let x=basket.find(x=>x.i===i);if(x)x.q++;else basket.push({i,q:1});document.getElementById('count').textContent=basket.reduce((a,x)=>a+x.q,0);alert('Added to cart')}
