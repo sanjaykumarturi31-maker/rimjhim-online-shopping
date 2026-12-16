@@ -50,7 +50,14 @@ await confirmationResult.confirm(c);
   window.AppInventor.setWebViewString("OTP_VERIFIED");
   }
 alert('Mobile number verified successfully');
-show('create');
+const user = auth.currentUser;
+const customerDoc = await db.collection('customers').doc(user.uid).get();
+
+if (customerDoc.exists) {
+  openShop();
+} else {
+  show('create');
+}
 }catch(e){
 alert('OTP verification failed: '+e.message)
 }
